@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" translate="no">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="google" content="notranslate" />
+        <title>Pitch Ladder — practise speaking and singing with feedback</title>
+        <meta
+            name="description"
+            content="Read a line and see exactly which words the machine missed, or sing a note and watch a needle measure your cents. Speaking is scored by transcription alignment; singing by live autocorrelation."
+        />
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🎙️</text></svg>" />
+        <link rel="stylesheet" href="styles.css" />
+        <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
+        <script defer src="app.js"></script>
+        <script defer src="ui.js"></script>
+    </head>
+    <body>
+        <div class="aurora aurora-a"></div>
+        <div class="aurora aurora-b"></div>
+
+        <header class="topbar">
+            <a class="brand" href="./">
+                <span class="brand-mark">◍</span>
+                <span>Pitch Ladder</span>
+            </a>
+            <div class="topbar-right">
+                <polli-connect budget="3" expiry="7"></polli-connect>
+                <a class="badge" href="https://pollinations.ai/?ref=badge" target="_blank" rel="noreferrer">
+                    <img
+                        src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+                        alt="Made with pollinations.ai"
+                        height="26"
+                    />
+                </a>
+            </div>
+        </header>
+
+        <main>
+            <section class="intro">
+                <h1>Two skills,<br /><em>two honest measurements.</em></h1>
+                <p class="lede">
+                    Speaking is scored by aligning a Pollinations transcript against
+                    the line word by word, so you can point at the word that cost you
+                    the point. Singing is measured live in the browser, in cents, by
+                    autocorrelation — no model, no latency, no opinion.
+                </p>
+
+                <div class="tabs" role="tablist" aria-label="Practice mode">
+                    <button role="tab" data-view="speak" aria-selected="true">speaking</button>
+                    <button role="tab" data-view="sing" aria-selected="false">singing</button>
+                </div>
+            </section>
+
+            <!-- speaking -->
+            <section id="panel-speak" class="panel" role="tabpanel">
+                <div class="panel-head">
+                    <div class="langs">
+                        <button data-lang="en" aria-pressed="true">English</button>
+                        <button data-lang="zh" aria-pressed="false">中文</button>
+                    </div>
+                    <button id="new-line" class="ghost small">another line</button>
+                </div>
+
+                <blockquote class="line">
+                    <p id="line-text">—</p>
+                    <footer id="line-focus">—</footer>
+                </blockquote>
+
+                <div class="speak-actions">
+                    <button id="record" data-state="idle" class="record">record</button>
+                    <button id="hear" class="ghost">hear the reference</button>
+                    <audio id="reference" hidden></audio>
+                </div>
+
+                <div class="level" aria-hidden="true">
+                    <div id="level-fill" class="level-fill"></div>
+                </div>
+
+                <div class="score-row">
+                    <div class="score-bubble">
+                        <span id="speak-score" data-tone="">—</span>
+                        <small>score</small>
+                    </div>
+                    <div class="score-copy">
+                        <p id="speak-detail" class="detail">Record a take to see the word-level result.</p>
+                        <p id="heard" class="heard"></p>
+                    </div>
+                </div>
+
+                <div id="diff" class="diff" aria-live="polite"></div>
+                <p id="coach" class="coach"></p>
+            </section>
+
+            <!-- singing -->
+            <section id="panel-sing" class="panel" role="tabpanel" hidden>
+                <div class="panel-head">
+                    <div class="notes" role="group" aria-label="Target note">
+                        <button data-note="A3" aria-pressed="false">A3</button>
+                        <button data-note="C4" aria-pressed="true">C4</button>
+                        <button data-note="E4" aria-pressed="false">E4</button>
+                        <button data-note="G4" aria-pressed="false">G4</button>
+                        <button data-note="A4" aria-pressed="false">A4</button>
+                    </div>
+                    <button id="play-note" class="ghost small">play the note</button>
+                </div>
+
+                <div class="note-head">
+                    <div>
+                        <p class="note-name" id="note-name">C4</p>
+                        <p class="note-hint" id="note-hint">middle C, the usual starting point</p>
+                    </div>
+                    <p class="note-hz" id="note-hz">261.63 Hz</p>
+                </div>
+
+                <div class="dial" aria-hidden="true">
+                    <div class="dial-track">
+                        <span class="band in-tune"></span>
+                        <span class="tick t-1"></span>
+                        <span class="tick t-2"></span>
+                        <span class="tick t-3"></span>
+                        <span class="tick t-4"></span>
+                        <span class="tick t-5"></span>
+                    </div>
+                    <div id="needle" class="needle" data-lock="idle"></div>
+                    <div class="dial-labels">
+                        <span>−50¢</span>
+                        <span>flat</span>
+                        <span>in tune</span>
+                        <span>sharp</span>
+                        <span>+50¢</span>
+                    </div>
+                </div>
+
+                <div class="sing-actions">
+                    <button id="mic" data-state="idle" class="record">start listening</button>
+                    <p id="pitch-readout" class="pitch-readout">waiting for a note</p>
+                </div>
+
+                <p id="stability" class="stability" data-tone="">—</p>
+            </section>
+
+            <p id="status" class="status" role="status" aria-live="polite">
+                Pick a mode and start.
+            </p>
+
+            <section class="how">
+                <div class="how-card">
+                    <h3>speaking · how the score is made</h3>
+                    <p>
+                        The take goes to <code>openai/gpt-transcribe</code>. Both the
+                        target line and the transcript are normalised and aligned with
+                        the Levenshtein distance; the score is the share of target
+                        words that matched. Missed, swapped and invented words are
+                        listed separately, and the coaching sentence may only talk
+                        about that diff.
+                    </p>
+                </div>
+                <div class="how-card">
+                    <h3>singing · how the needle works</h3>
+                    <p>
+                        A 2048-sample window runs through an autocorrelation detector
+                        with parabolic interpolation and a clarity gate, so silence and
+                        room noise read as "waiting" rather than as a wrong note. Cents
+                        are <code>1200·log₂(f/target)</code>; the green band is ±20
+                        cents, the usual edge of "sounds in tune".
+                    </p>
+                </div>
+                <div class="how-card">
+                    <h3>billing</h3>
+                    <p>
+                        Connect with Pollinations and both scoring calls run on your own
+                        balance. Without connecting, the singing track and the reference
+                        tone still work — only transcription and coaching need a key.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                Audio never leaves your browser except to transcribe a take you chose
+                to submit.
+                <a href="https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md" target="_blank" rel="noreferrer">Pollinations Pay</a>
+                keeps the keys with you.
+            </p>
+        </footer>
+    </body>
+</html>
